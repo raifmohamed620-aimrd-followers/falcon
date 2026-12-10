@@ -646,3 +646,14 @@ body{
 
 /* تحسين قراءة النصوص الصغيرة */
 .stat span{color:rgba(255,255,255,.7)}
+
+/* توفير مساحة على الموبايل عشان أسعار أول منتج تفضل فوق الطية */
+@media (max-width:899px){
+  .hero-compact{padding:16px 0 16px}
+  #products{padding-top:18px}
+  #products .section-head{margin-bottom:10px}
+  #products .section-head h2{font-size:1.45rem}
+  #products .section-head .section-sub{display:none}
+  .ship-bar{padding:9px 12px;margin-bottom:10px;font-size:.86rem}
+  .ship-bar .ship-cost{font-size:1rem}
+}

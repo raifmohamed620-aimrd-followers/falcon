@@ -275,6 +275,7 @@ button{font-family:inherit}
   .hero-compact h1{font-size:2.05rem}
   #products{padding-top:34px}
   #products .section-head{margin-bottom:16px}
+  #products .section-head h2{font-size:1.95rem}
 }
 
 /* ---------------- المنتجات ---------------- */
@@ -466,7 +467,7 @@ button{font-family:inherit}
   .nav{display:flex;gap:22px;margin-inline-start:26px}
   .nav-toggle{display:none}
   .hide-sm{display:inline-flex}
-  .hero{padding:64px 0 76px}
+  .hero.hero-compact{padding:26px 0 28px}
   .hero-inner{grid-template-columns:1.05fr .95fr;align-items:center;gap:48px}
   .hero-media img{aspect-ratio:4/3.4}
   .why-inner{grid-template-columns:.85fr 1.15fr;align-items:center;gap:52px}

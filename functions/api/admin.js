@@ -137,7 +137,7 @@ function buildSeoBlock(data) {
         telephone: "+201026179641",
         priceRange: "1.5 - 1800 EGP",
         currenciesAccepted: "EGP",
-        address: { "@type": "PostalAddress", addressLocality: "القاهرة", addressCountry: "EG" },
+        address: { "@type": "PostalAddress", streetAddress: "المقطم الهضبه الوسطي الحي الثامن وراء بنزينه وطنيه علي الدائري", addressLocality: "المقطم، القاهرة", addressCountry: "EG" },
         openingHoursSpecification: [
           {
             "@type": "OpeningHoursSpecification",

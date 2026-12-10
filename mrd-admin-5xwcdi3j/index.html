@@ -307,7 +307,6 @@
     loadSiteData().then(function (d) {
       data = d;
       document.getElementById("editor").classList.remove("hidden");
-      document.getElementById("logoutBtn").classList.remove("hidden");
       fillEditor();
       state.textContent = "مفيش تعديلات لسه";
     }).catch(function () { show("err", "مش قادر أقرا بيانات الموقع."); });

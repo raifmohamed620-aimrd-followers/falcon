@@ -178,7 +178,7 @@
       var card = el("article", "review reveal");
       card.innerHTML =
         "<blockquote>" + esc(t.text).replace(/\n/g, "<br>") + "</blockquote>" +
-        '<footer><span class="who"><span>عميل</span></span></footer>';
+        '<footer><span class="who"><strong>' + esc(t.name || "") + '</strong></span></footer>';
       reviewsGrid.appendChild(card);
     });
   }

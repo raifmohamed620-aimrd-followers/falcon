@@ -175,13 +175,10 @@
   var reviewsGrid = document.getElementById("reviewsGrid");
   if (reviewsGrid && D.testimonials) {
     D.testimonials.forEach(function (t) {
-      var initials = (t.name || "").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("");
       var card = el("article", "review reveal");
       card.innerHTML =
-        '<div class="stars" aria-label="5 من 5">★★★★★</div>' +
-        "<blockquote>" + esc(t.text) + "</blockquote>" +
-        "<footer><span class=\"avatar\">" + esc(initials) + "</span>" +
-        '<span class="who"><strong>' + esc(t.name) + "</strong><span>" + esc(t.place) + "</span></span></footer>";
+        "<blockquote>" + esc(t.text).replace(/\n/g, "<br>") + "</blockquote>" +
+        '<footer><span class="who"><span>عميل</span></span></footer>';
       reviewsGrid.appendChild(card);
     });
   }

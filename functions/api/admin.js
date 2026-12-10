@@ -80,6 +80,109 @@ async function ghPut(env, path, contentBase64, message) {
   return { ok: true, sha: done.commit && done.commit.sha };
 }
 
+
+const SITE_URL = "https://falcon-electric.pages.dev/";
+
+function priceNum(v) {
+  const s = String(v == null ? "" : v).replace(/,/g, "").replace(/[^0-9.]/g, "");
+  const n = parseFloat(s);
+  return isFinite(n) ? String(n) : null;
+}
+
+function priceLabel(p) {
+  const bits = [];
+  if (p.piece) bits.push("سعر القطعة " + p.piece);
+  if (p.carton) bits.push("كارتونة " + (p.cartonQtyShort || p.cartonQty || "") + " بـ" + p.carton);
+  return bits.join("، ");
+}
+
+// بيولّد بلوك الـSEO (noscript + بيانات منظمة) اللي جوه index.html عشان الأسعار تفضل مظبوطة
+function buildSeoBlock(data) {
+  const prods = Array.isArray(data.products) ? data.products : [];
+  const items = prods.map((p, i) => {
+    const offer = {
+      "@type": "Offer",
+      priceCurrency: "EGP",
+      availability: "https://schema.org/InStock",
+      url: SITE_URL + "#products",
+      seller: { "@type": "Organization", name: "مصنع فالكون" }
+    };
+    const pr = priceNum(p.piece);
+    if (pr) offer.price = pr;
+    return {
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        name: p.name || "",
+        description: p.desc || "",
+        image: SITE_URL + (p.img || "product-1.jpg"),
+        brand: { "@type": "Brand", name: "FALCON" },
+        offers: offer
+      }
+    };
+  });
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Store",
+        "@id": SITE_URL + "#store",
+        name: "مصنع فالكون",
+        alternateName: "FALCON Magic Smart Pro",
+        url: SITE_URL,
+        image: SITE_URL + "logo.png",
+        logo: SITE_URL + "logo.png",
+        description: (data.brand && data.brand.description) || "",
+        telephone: "+201026179641",
+        priceRange: "1.5 - 1800 EGP",
+        currenciesAccepted: "EGP",
+        address: { "@type": "PostalAddress", addressLocality: "القاهرة", addressCountry: "EG" },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+            opens: "09:00",
+            closes: "19:00"
+          }
+        ],
+        sameAs: ["https://wa.me/201026179641"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": SITE_URL + "#website",
+        url: SITE_URL,
+        name: "مصنع فالكون",
+        inLanguage: "ar",
+        publisher: { "@id": SITE_URL + "#store" }
+      },
+      { "@type": "ItemList", "@id": SITE_URL + "#products", name: "منتجات وأسعار مصنع فالكون", itemListElement: items }
+    ]
+  };
+  let out = "\n<!--SEO:PRODUCTS:START-->\n";
+  out += '<noscript>\n  <div class="seo-fallback" style="padding:14px;border:1px solid rgba(255,255,255,.14);border-radius:14px;margin-bottom:12px">\n';
+  out += '    <h2 style="margin:0 0 10px;font-size:1.1rem">منتجاتنا وأسعارها</h2>\n    <ul style="margin:0;padding-inline-start:18px;line-height:2">\n';
+  prods.forEach((p) => {
+    out += "      <li><strong>" + (p.name || "") + "</strong> — " + priceLabel(p) + ". " + (p.desc || "") + "</li>\n";
+  });
+  out += '    </ul>\n    <p style="margin:10px 0 0">للطلب: <a href="tel:01026179641">01026179641</a> — <a href="https://wa.me/201026179641">واتساب</a></p>\n';
+  out += "  </div>\n</noscript>\n";
+  out += '<script type="application/ld+json">\n' + JSON.stringify(graph) + "\n</script>\n";
+  out += "<!--SEO:PRODUCTS:END-->\n";
+  return out;
+}
+
+async function ghGetText(env, path) {
+  const url = "https://api.github.com/repos/" + repoOf(env) + "/contents/" + path + "?ref=" + encodeURIComponent(branchOf(env));
+  const res = await fetch(url, { headers: ghHeaders(env) });
+  if (!res.ok) return null;
+  const info = await res.json();
+  const bin = atob(String(info.content || "").replace(/\s/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
 function buildDataFile(data) {
   const head =
     "/* ============================================================\n" +
@@ -121,7 +224,22 @@ export async function onRequestPost({ request, env }) {
     if (text.length > MAX_JSON) return json({ ok: false, error: "too-big" }, 413);
     const res = await ghPut(env, "data.js", b64utf8(text), "لوحة التحكم: تحديث بيانات الموقع");
     if (!res.ok) return json(res, 502);
-    return json({ ok: true, commit: res.sha });
+    // نحدّث بلوك الـSEO في index.html كمان عشان الأسعار المعلنة في جوجل تفضل زي الموقع
+    let seoOk = true;
+    try {
+      const html = await ghGetText(env, "index.html");
+      if (html && html.indexOf("<!--SEO:PRODUCTS:START-->") !== -1) {
+        const re = /<!--SEO:PRODUCTS:START-->[\s\S]*?<!--SEO:PRODUCTS:END-->\n?/;
+        const next = html.replace(re, buildSeoBlock(data));
+        if (next !== html) {
+          const r2 = await ghPut(env, "index.html", b64utf8(next), "لوحة التحكم: تحديث بيانات SEO للمنتجات");
+          seoOk = !!r2.ok;
+        }
+      }
+    } catch (e) {
+      seoOk = false;
+    }
+    return json({ ok: true, commit: res.sha, seo: seoOk });
   }
 
   if (action === "upload") {

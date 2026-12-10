@@ -277,7 +277,7 @@ button{font-family:inherit}
   #products .section-head{margin-bottom:14px}
   #products .section-head h2{font-size:1.9rem}
   .product-media img{aspect-ratio:16/9}
-  .product-prices{grid-template-columns:1fr 1fr}
+  .product-prices{grid-template-columns:1fr}
 }
 
 /* ---------------- شريط الشحن ---------------- */
@@ -318,7 +318,7 @@ button{font-family:inherit}
   border:1px dashed var(--line);border-radius:12px;padding:9px 12px;font-size:.9rem;
 }
 .product-prices li span{color:var(--muted)}
-.product-prices li b{font-size:1rem;font-weight:800;color:var(--ink);white-space:nowrap}
+.product-prices li b{font-size:1rem;font-weight:800;color:var(--ink);white-space:nowrap;overflow-wrap:anywhere}
 .product-cta{margin-top:2px}
 
 /* ---------------- ليه إحنا ---------------- */

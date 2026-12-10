@@ -90,6 +90,26 @@
     <p class="hint">الصفحة دي لصاحب الموقع بس. مفيش تسجيل ولا حسابات.</p>
   </section>
 
+  <!-- أول مرة: اختيار كلمة السر -->
+  <section class="card hidden" id="setupCard">
+    <h2><span class="dot"></span> اختار كلمة السر بتاعتك</h2>
+    <div class="field">
+      <label for="np1">كلمة السر الجديدة (8 حروف على الأقل)</label>
+      <input type="password" id="np1" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label for="np2">أكيد كلمة السر</label>
+      <input type="password" id="np2" autocomplete="new-password">
+    </div>
+    <button class="btn" id="setupBtn" type="button">احفظ كلمة السر</button>
+    <p class="hint">الكلمة دي بتتخزن مشفّرة على السيرفر. انت اللي هتفتح اللوحة بيها من بعد كده.</p>
+  </section>
+
+  <section class="card hidden" id="setupMissing">
+    <h2><span class="dot"></span> اللوحة محتاجة إعداد</h2>
+    <p class="hint">افتح لينك الإعداد اللي اتبعتلك عشان تختار كلمة السر.</p>
+  </section>
+
   <!-- المحرر -->
   <div id="editor" class="hidden">
 
@@ -140,6 +160,21 @@
         </div>
       </div>
       <p class="hint">الواتساب لازم يبدأ بـ20 وبعده الرقم بدون الصفر، مثال: 201026179641.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span> تغيير كلمة السر</h2>
+      <div class="row">
+        <div class="field">
+          <label for="cp1">كلمة السر الحالية</label>
+          <input type="password" id="cp1" autocomplete="current-password">
+        </div>
+        <div class="field">
+          <label for="cp2">كلمة السر الجديدة</label>
+          <input type="password" id="cp2" autocomplete="new-password">
+        </div>
+      </div>
+      <button class="btn ghost small" id="cpBtn" type="button">غيّر كلمة السر</button>
     </section>
 
     <div class="sticky-save">
@@ -394,8 +429,49 @@
     n.addEventListener("input", markDirty);
   });
 
-  var saved = sessionStorage.getItem("falcon_pw");
-  if (saved) { pw = saved; api({ action: "login" }).then(function (r) { if (r.ok) start(); }); }
+  var setupToken = new URLSearchParams(location.search).get("setup") || "";
+
+  function doSetup() {
+    var a = document.getElementById("np1").value;
+    var b = document.getElementById("np2").value;
+    if (a.length < 8) { show("err", "كلمة السر لازم 8 حروف على الأقل."); return; }
+    if (a !== b) { show("err", "الكلمتين مش زي بعض."); return; }
+    api({ action: "setpw", token: setupToken, next: a }).then(function (res) {
+      if (!res.ok) { show("err", "مش اتحفظت: " + (res.error || res._status)); return; }
+      pw = a;
+      sessionStorage.setItem("falcon_pw", pw);
+      if (history.replaceState) history.replaceState(null, "", location.pathname);
+      show("ok", "تمام، كلمة السر اتحفظت.");
+      start();
+    }).catch(function () { show("err", "حصلت مشكلة في الاتصال."); });
+  }
+
+  document.getElementById("setupBtn").addEventListener("click", doSetup);
+
+  document.getElementById("cpBtn").addEventListener("click", function () {
+    var cur = document.getElementById("cp1").value;
+    var nxt = document.getElementById("cp2").value;
+    if (nxt.length < 8) { show("err", "كلمة السر الجديدة لازم 8 حروف على الأقل."); return; }
+    api({ action: "setpw", current: cur, next: nxt }).then(function (res) {
+      if (!res.ok) { show("err", "مش اتغيرت: " + (res.error || res._status)); return; }
+      pw = nxt;
+      sessionStorage.setItem("falcon_pw", pw);
+      document.getElementById("cp1").value = "";
+      document.getElementById("cp2").value = "";
+      show("ok", "كلمة السر اتغيرت.");
+    }).catch(function () { show("err", "حصلت مشكلة في الاتصال."); });
+  });
+
+  api({ action: "status" }).then(function (st) {
+    if (st && st.hasPassword) {
+      var saved = sessionStorage.getItem("falcon_pw");
+      if (saved) { pw = saved; api({ action: "login" }).then(function (r) { if (r.ok) start(); else sessionStorage.removeItem("falcon_pw"); }); }
+      return;
+    }
+    document.getElementById("loginCard").classList.add("hidden");
+    if (st && st.canSetup && setupToken) document.getElementById("setupCard").classList.remove("hidden");
+    else document.getElementById("setupMissing").classList.remove("hidden");
+  }).catch(function () { show("err", "مش قادر أوصل للسيرفر."); });
 })();
 </script>
 </body>

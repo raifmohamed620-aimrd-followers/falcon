@@ -263,6 +263,19 @@ button{font-family:inherit}
 .about-point h3{font-size:1rem;font-weight:800;margin-bottom:4px}
 .about-point p{color:var(--muted);font-size:.9rem;line-height:1.7}
 
+/* ---------------- هيرو مختصر: الأسعار فوق الطية ---------------- */
+.hero-compact{padding:22px 0 24px}
+.hero-compact-inner{position:relative;z-index:1}
+.hero-compact h1{font-size:clamp(1.35rem,5vw,2.05rem);line-height:1.32;font-weight:800;letter-spacing:-.2px;margin:0}
+.hero-line{margin-top:7px;font-size:clamp(.84rem,2.6vw,.96rem);color:rgba(255,255,255,.74);font-weight:600}
+#products{padding-top:26px}
+#products .section-head{margin-bottom:14px}
+@media (min-width:900px){
+  .hero-compact{padding:34px 0 36px}
+  .hero-compact h1{font-size:2.4rem}
+  #products{padding-top:44px}
+}
+
 /* ---------------- المنتجات ---------------- */
 .products-grid{grid-template-columns:1fr}
 .product{

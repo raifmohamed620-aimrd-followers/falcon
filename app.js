@@ -115,8 +115,8 @@
         '<div class="product-media"><img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" width="1200" height="900"></div>' +
         '<div class="product-body">' +
           "<h3>" + esc(p.name) + "</h3>" +
-          '<p class="product-desc">' + esc(p.desc) + "</p>" +
           '<ul class="product-prices">' + rows + "</ul>" +
+          '<p class="product-desc">' + esc(p.desc) + "</p>" +
           '<a class="btn btn-primary btn-sm btn-block product-cta" href="' + waLink(p.wa) + '" target="_blank" rel="noopener">اطلب على واتساب</a>' +
         "</div>";
       productsGrid.appendChild(card);

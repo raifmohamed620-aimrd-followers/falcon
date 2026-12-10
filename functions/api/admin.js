@@ -1,14 +1,13 @@
-// لوحة تحكم مصنع فالكون — دالة الحفظ والنشر + كلمة السر
-// بتشتغل على Cloudflare Pages Functions.
-// كلمة السر بتتحفظ مشفّرة (PBKDF2) في ملف admin-auth.json جوه ريبو الموقع.
-// المحتوى بيتحفظ في data.js في نفس الريبو، و Cloudflare بينشر أوتوماتيك بعد الحفظ.
+// لوحة تحكم مصنع فالكون — دالة الحفظ والنشر
+// بتشتغل على Cloudflare Pages Functions. المحتوى بيتحفظ في data.js في نفس الريبو،
+// و Cloudflare بينشر أوتوماتيك بعد الحفظ.
+// الحماية: المسار السري + مفتاح في الهيدر (x-admin-key) + توكن جيت هاب اللي على السيرفر بس.
 
 const REPO_DEFAULT = "raifmohamed620-aimrd-followers/falcon";
 const BRANCH_DEFAULT = "main";
-const AUTH_PATH = "admin-auth.json";
+const ADMIN_KEY = "c279d044d2d1355c27c7791abf35533b458132e40a90c174";
 const MAX_JSON = 300 * 1024;
 const MAX_IMAGE = 3 * 1024 * 1024;
-const ITER = 150000;
 
 function json(obj, status) {
   return new Response(JSON.stringify(obj), {
@@ -30,18 +29,6 @@ function safeEqual(a, b) {
   return out === 0;
 }
 
-function bytesToHex(bytes) {
-  let s = "";
-  for (let i = 0; i < bytes.length; i++) s += bytes[i].toString(16).padStart(2, "0");
-  return s;
-}
-
-function hexToBytes(hex) {
-  const out = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
-  return out;
-}
-
 function b64utf8(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = "";
@@ -50,17 +37,6 @@ function b64utf8(str) {
     bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
   }
   return btoa(bin);
-}
-
-async function pbkdf2(pw, saltHex, iter) {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt: hexToBytes(saltHex), iterations: iter, hash: "SHA-256" },
-    key,
-    256
-  );
-  return bytesToHex(new Uint8Array(bits));
 }
 
 function ghHeaders(env) {
@@ -77,19 +53,6 @@ function repoOf(env) {
 }
 function branchOf(env) {
   return env.GH_BRANCH || BRANCH_DEFAULT;
-}
-
-async function ghGet(env, path) {
-  const url = "https://api.github.com/repos/" + repoOf(env) + "/contents/" + path + "?ref=" + encodeURIComponent(branchOf(env));
-  const res = await fetch(url, { headers: ghHeaders(env) });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error("github-read-" + res.status);
-  const info = await res.json();
-  const bin = atob(String(info.content || "").replace(/\s/g, ""));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const text = new TextDecoder().decode(bytes);
-  return { text: text, sha: info.sha };
 }
 
 async function ghPut(env, path, contentBase64, message) {
@@ -117,32 +80,10 @@ async function ghPut(env, path, contentBase64, message) {
   return { ok: true, sha: done.commit && done.commit.sha };
 }
 
-async function readAuth(env) {
-  try {
-    const f = await ghGet(env, AUTH_PATH);
-    if (!f) return null;
-    const obj = JSON.parse(f.text);
-    if (!obj || !obj.salt || !obj.hash) return null;
-    return obj;
-  } catch (e) {
-    return null;
-  }
-}
-
-async function verifyPassword(env, pw, auth) {
-  if (!pw) return false;
-  if (auth) {
-    const h = await pbkdf2(String(pw), auth.salt, auth.iter || ITER);
-    return safeEqual(h, auth.hash);
-  }
-  // لسه مفيش كلمة سر متعيّنة: بنقبل كلمة السر المؤقتة من إعدادات السيرفر
-  return env.ADMIN_PASSWORD ? safeEqual(pw, env.ADMIN_PASSWORD) : false;
-}
-
 function buildDataFile(data) {
   const head =
     "/* ============================================================\n" +
-    "   بيانات الموقع — بتتعدل من لوحة التحكم /admin\n" +
+    "   بيانات الموقع — بتتعدل من لوحة التحكم\n" +
     "   (أي تعديل هنا من لوحة التحكم بينشر على الموقع أوتوماتيك)\n" +
     "   ============================================================ */\n";
   return head + "window.SITE_DATA = " + JSON.stringify(data, null, 2) + ";\n";
@@ -154,14 +95,11 @@ function cleanImageName(name) {
   return "product-" + m[1] + "." + m[2].toLowerCase();
 }
 
-function randomHex(bytes) {
-  const b = new Uint8Array(bytes);
-  crypto.getRandomValues(b);
-  return bytesToHex(b);
-}
-
 export async function onRequestPost({ request, env }) {
   if (!env.GH_TOKEN) return json({ ok: false, error: "server-not-configured" }, 500);
+
+  const given = request.headers.get("x-admin-key") || "";
+  if (!safeEqual(given, ADMIN_KEY)) return json({ ok: false, error: "not-found" }, 404);
 
   let body;
   try {
@@ -171,34 +109,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   const action = body.action;
-  const auth = await readAuth(env);
 
-  if (action === "status") {
-    return json({ ok: true, hasPassword: !!auth, canSetup: !auth && !!env.ADMIN_SETUP_TOKEN });
-  }
-
-  if (action === "setpw") {
-    const next = String(body.next || "");
-    if (next.length < 8) return json({ ok: false, error: "short-password" }, 400);
-    if (auth) {
-      const cur = await verifyPassword(env, body.current, auth);
-      if (!cur) return json({ ok: false, error: "wrong-password" }, 401);
-    } else {
-      if (!env.ADMIN_SETUP_TOKEN) return json({ ok: false, error: "setup-disabled" }, 403);
-      if (!safeEqual(body.token, env.ADMIN_SETUP_TOKEN)) return json({ ok: false, error: "bad-token" }, 403);
-    }
-    const salt = randomHex(16);
-    const hash = await pbkdf2(next, salt, ITER);
-    const payload = JSON.stringify({ salt: salt, hash: hash, iter: ITER, updated: new Date().toISOString() }, null, 2);
-    const res = await ghPut(env, AUTH_PATH, b64utf8(payload), "لوحة التحكم: تحديث كلمة السر");
-    if (!res.ok) return json(res, 502);
-    return json({ ok: true });
-  }
-
-  const ok = await verifyPassword(env, body.pw, auth);
-  if (!ok) return json({ ok: false, error: "wrong-password" }, 401);
-
-  if (action === "login") return json({ ok: true, hasPassword: !!auth });
+  if (action === "ping") return json({ ok: true });
 
   if (action === "save") {
     const data = body.data;
@@ -226,5 +138,5 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestGet() {
-  return json({ ok: false, error: "post-only" }, 405);
+  return json({ ok: false, error: "not-found" }, 404);
 }

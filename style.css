@@ -660,13 +660,14 @@ body{
 
 /* صور المنتجات: تبان كاملة على خلفية الكارت الغامقة */
 .product{background:var(--card)}
-.product-media{background:var(--card);display:grid;place-items:center}
+.product-media{background:#16273D;display:grid;place-items:center;padding:10px}
 .product-media img{
-  width:100%;aspect-ratio:16/10;object-fit:contain;
-  padding:6px;
+  width:100%;aspect-ratio:16/10;object-fit:contain;object-position:center;
+  border-radius:14px;
 }
 @media (min-width:900px){
-  .product-media img{aspect-ratio:2/1;padding:4px}
+  .product-media{padding:12px}
+  .product-media img{aspect-ratio:16/10}
   .hero-compact{padding:14px 0 16px}
   #products{padding-top:14px}
   #products .section-head{margin-bottom:8px}

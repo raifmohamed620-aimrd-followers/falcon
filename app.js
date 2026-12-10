@@ -108,11 +108,11 @@
   if (productsGrid && D.products) {
     D.products.forEach(function (p) {
       var card = el("article", "product reveal");
-      var rows =
-        '<li><span>سعر القطعة</span><b>' + esc(p.piece) + "</b></li>" +
-        '<li><span>كارتونة ' + esc(p.cartonQtyShort || p.cartonQty) + "</span><b>" + esc(p.carton) + "</b></li>";
+      var rows = "";
+      if (p.piece) rows += '<li><span>سعر القطعة</span><b>' + esc(p.piece) + "</b></li>";
+      if (p.carton) rows += '<li><span>كارتونة ' + esc(p.cartonQtyShort || p.cartonQty) + "</span><b>" + esc(p.carton) + "</b></li>";
       card.innerHTML =
-        '<div class="product-media"><img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" width="1200" height="900"></div>' +
+        '<div class="product-media"><img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" width="1200" height="750"></div>' +
         '<div class="product-body">' +
           "<h3>" + esc(p.name) + "</h3>" +
           '<ul class="product-prices">' + rows + "</ul>" +
@@ -165,7 +165,7 @@
     D.gallery.forEach(function (g) {
       var fig = el("figure", "work reveal");
       fig.innerHTML =
-        '<img src="' + esc(g.img) + '" alt="' + esc(g.title + " — " + g.place) + '" loading="lazy" width="1200" height="900">' +
+        '<img src="' + esc(g.img) + '" alt="' + esc(g.title + " — " + g.place) + '" loading="lazy" width="1200" height="750">' +
         "<figcaption><strong>" + esc(g.title) + "</strong><span>" + esc(g.place) + "</span></figcaption>";
       galleryGrid.appendChild(fig);
     });

@@ -247,6 +247,28 @@ button{font-family:inherit}
 }
 .price-note::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brand);flex:none}
 
+/* ---------------- المنتجات ---------------- */
+.products-grid{grid-template-columns:1fr}
+.product{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.product:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:#DCE2EB}
+.product-media{background:#F1F3F6;border-bottom:1px solid var(--line)}
+.product-media img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.product-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.product h3{font-size:1.08rem;font-weight:800;line-height:1.5}
+.product-desc{color:var(--muted);font-size:.9rem;line-height:1.75}
+.product-prices{display:grid;gap:8px;margin-top:auto}
+.product-prices li{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  border:1px dashed var(--line);border-radius:12px;padding:9px 12px;font-size:.9rem;
+}
+.product-prices li span{color:var(--muted)}
+.product-prices li b{font-size:1rem;font-weight:800;color:var(--ink);white-space:nowrap}
+.product-cta{margin-top:2px}
+
 /* ---------------- ليه إحنا ---------------- */
 .why-inner{display:grid;gap:34px}
 .why-media{position:relative}
@@ -402,7 +424,7 @@ button{font-family:inherit}
    شاشات أكبر
    ============================================================ */
 @media (min-width:560px){
-  .services-grid,.gallery-grid,.reviews-grid{grid-template-columns:repeat(2,1fr)}
+  .services-grid,.gallery-grid,.reviews-grid,.products-grid{grid-template-columns:repeat(2,1fr)}
   .stats-row{grid-template-columns:repeat(4,1fr)}
   .steps{grid-template-columns:repeat(2,1fr)}
   .step::after{display:none}
@@ -420,6 +442,7 @@ button{font-family:inherit}
   .why-inner{grid-template-columns:.85fr 1.15fr;align-items:center;gap:52px}
   .why-list{grid-template-columns:repeat(2,1fr)}
   .services-grid{grid-template-columns:repeat(3,1fr)}
+  .products-grid{grid-template-columns:repeat(3,1fr)}
   .steps{grid-template-columns:repeat(4,1fr);gap:16px}
   .contact-inner{grid-template-columns:1.1fr .9fr;align-items:start;gap:54px}
   .contact-card{padding:32px 30px}

@@ -517,3 +517,132 @@ section[id]{scroll-margin-top:84px}
   .brand-name{font-size:1.08rem}
   .brand-logo{height:34px}
 }
+
+/* ============================================================
+   THEME: ألوان الكهربا — كحلي غامق + أصفر كهربا + أزرق كهربائي
+   (بيتطبّق فوق الأنماط اللي فوق، مفيش خلفية بيضا في الصفحة)
+   ============================================================ */
+:root{
+  --ink:#071320;
+  --ink-2:#0C1A2B;
+  --ink-3:#122339;
+  --volt:#3BA9FF;
+  --volt-2:#7FD1FF;
+  --paper:#0A1420;
+  --card:#101E31;
+  --card-2:#152A42;
+  --text:#E9F0F9;
+  --muted:#9FB2C8;
+  --line:rgba(255,255,255,.13);
+  --shadow:0 12px 30px rgba(0,0,0,.38);
+  --shadow-lg:0 26px 60px rgba(0,0,0,.55);
+}
+body{
+  background:
+    radial-gradient(900px 520px at 88% -6%, rgba(242,168,29,.16), transparent 62%),
+    radial-gradient(760px 520px at 4% 12%, rgba(59,169,255,.14), transparent 60%),
+    linear-gradient(180deg,#0A1420 0%,#0A1420 100%);
+  background-attachment:fixed;
+  color:var(--text);
+}
+.section-alt{
+  background:
+    radial-gradient(700px 420px at 92% 0%, rgba(59,169,255,.10), transparent 62%),
+    linear-gradient(180deg,#0C1828 0%,#0B1524 100%);
+  border-block:1px solid var(--line);
+}
+.contact-section{
+  background:
+    radial-gradient(620px 380px at 8% 0%, rgba(242,168,29,.12), transparent 62%),
+    linear-gradient(180deg,#0B1524 0%,#0A1420 100%);
+  border-top:1px solid var(--line);
+}
+.section-dark{background:linear-gradient(180deg,#08131F 0%,#0C1A2B 100%)}
+
+/* العناوين والشرائح */
+.kicker{
+  color:var(--brand-2);background:rgba(242,168,29,.12);
+  border:1px solid rgba(242,168,29,.34);
+}
+.section-head h2{color:#fff}
+.section-sub{color:var(--muted)}
+.price-note{color:var(--muted)}
+
+/* الكروت كلها غامقة بحدود صفرا/زرقا */
+.service,.about-point,.why-item,.step,.review,.product{
+  background:linear-gradient(180deg,var(--card) 0%,#0E1B2C 100%);
+  border:1px solid rgba(242,168,29,.22);
+  box-shadow:var(--shadow);
+}
+.product{border-color:rgba(242,168,29,.34)}
+.service:hover,.product:hover{border-color:rgba(242,168,29,.65);box-shadow:0 22px 48px rgba(0,0,0,.55)}
+.why-item,.step,.review{border-color:var(--line)}
+.about-point:hover,.why-item:hover{border-color:rgba(59,169,255,.45)}
+.service h3,.about-point h3,.why-item h3,.step h3,.product h3{color:#fff}
+.service p,.about-point p,.why-item p,.step p,.product-desc{color:var(--muted)}
+.service-icon,.why-item .wi,.contact-list .ci{
+  background:linear-gradient(150deg,rgba(59,169,255,.22),rgba(59,169,255,.08));
+  color:var(--volt-2);border:1px solid rgba(59,169,255,.28);
+}
+.service .price b{color:var(--brand-2)}
+.service .price{border-top-color:rgba(255,255,255,.14)}
+.ap-ico{background:linear-gradient(150deg,var(--brand-2),var(--brand));color:#241700}
+.step .num{background:rgba(59,169,255,.16);color:var(--volt-2);border:1px solid rgba(59,169,255,.35)}
+.step::after{background:linear-gradient(180deg,rgba(255,255,255,.18),transparent)}
+.review .stars{color:var(--brand-2)}
+.review blockquote{color:#D7E2F0}
+.review .who strong{color:#fff}
+.avatar{background:linear-gradient(150deg,#1D3550,#0E1A29);color:var(--brand-2)}
+
+/* المنتجات: صورة على خلفية الكارت نفسها + أسعار صفرا */
+.product-media{background:var(--card);border-bottom:1px solid rgba(255,255,255,.08)}
+.product-media img{mix-blend-mode:normal}
+.product-prices li{
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.03);
+}
+.product-prices li span{color:#A9BBD0}
+.product-prices li b{color:var(--brand-2);font-size:1.08rem}
+.product-ship{color:var(--volt-2)}
+.product-ship::before{background:var(--volt)}
+.ship-bar{
+  background:linear-gradient(90deg,rgba(242,168,29,.16),rgba(59,169,255,.14));
+  border:1px solid rgba(242,168,29,.45);
+  color:#FFE7B0;
+}
+.ship-bar .ship-ico{color:var(--brand-2)}
+.ship-bar .ship-cost{color:var(--brand-2);font-size:1.1rem}
+
+/* الأزرار */
+.btn-ghost{color:#fff;border-color:rgba(255,255,255,.22);background:transparent}
+.btn-ghost:hover{border-color:rgba(242,168,29,.6);background:rgba(242,168,29,.1);color:#fff}
+.btn-primary{box-shadow:0 12px 26px rgba(242,168,29,.28)}
+
+/* التواصل */
+.contact-list li{color:#fff}
+.contact-list a:hover{color:var(--brand-2)}
+.hours li{color:var(--muted)}
+.hours li b{color:var(--text)}
+.hours{border-top-color:rgba(255,255,255,.14)}
+.areas p{color:#fff}
+.areas li{
+  color:#C6D6E8;background:rgba(255,255,255,.05);
+  border:1px solid rgba(59,169,255,.3);
+}
+.contact-card{
+  background:linear-gradient(180deg,#0C1A2B 0%,#0A1626 100%);
+  border:1px solid rgba(59,169,255,.24);
+}
+.form-hint{color:rgba(255,255,255,.55)}
+
+/* الفوتر */
+.site-footer{background:#071320;border-top:1px solid rgba(255,255,255,.1)}
+.footer-nav a:hover,.footer-contact a:hover{color:var(--brand-2)}
+
+/* الهيرو */
+.hero-compact{background:transparent}
+.hero-compact h1{color:#fff}
+.hero-line{color:rgba(255,255,255,.78)}
+
+/* تحسين قراءة النصوص الصغيرة */
+.stat span{color:rgba(255,255,255,.7)}

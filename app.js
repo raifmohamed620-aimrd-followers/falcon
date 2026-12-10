@@ -110,7 +110,7 @@
       var card = el("article", "product reveal");
       var rows =
         '<li><span>سعر القطعة</span><b>' + esc(p.piece) + "</b></li>" +
-        '<li><span>الكارتونة (' + esc(p.cartonQty) + ")</span><b>" + esc(p.carton) + "</b></li>";
+        '<li><span>كارتونة ' + esc(p.cartonQtyShort || p.cartonQty) + "</span><b>" + esc(p.carton) + "</b></li>";
       card.innerHTML =
         '<div class="product-media"><img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" width="1200" height="900"></div>' +
         '<div class="product-body">' +

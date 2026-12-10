@@ -674,3 +674,4 @@ body{
   #products .section-head h2{font-size:1.7rem}
   .product-body{padding-top:14px}
 }
+.product-prices li span{white-space:nowrap;font-size:.85rem}

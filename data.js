@@ -107,6 +107,7 @@ window.SITE_DATA = {
       piece: "1.5 ج",
       carton: "1,500 ج",
       cartonQty: "1000 قطعة",
+      cartonQtyShort: "1000",
       wa: "السلام عليكم، عايز أستفسر عن غطاء علبة ماجيك"
     },
     {
@@ -116,6 +117,7 @@ window.SITE_DATA = {
       piece: "23 ج",
       carton: "1,150 ج",
       cartonQty: "50 قطعة",
+      cartonQtyShort: "50",
       wa: "السلام عليكم، عايز أستفسر عن علبة ماجيك"
     },
     {
@@ -125,6 +127,7 @@ window.SITE_DATA = {
       piece: "6 ج",
       carton: "1,800 ج",
       cartonQty: "300 قطعة",
+      cartonQtyShort: "300",
       wa: "السلام عليكم، عايز أستفسر عن افيز تثبيت كهرباء 10 عين"
     }
   ],

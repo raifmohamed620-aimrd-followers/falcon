@@ -117,6 +117,7 @@
           "<h3>" + esc(p.name) + "</h3>" +
           '<ul class="product-prices">' + rows + "</ul>" +
           '<p class="product-desc">' + esc(p.desc) + "</p>" +
+          (D.shipping && D.shipping.short ? '<p class="product-ship">' + esc(D.shipping.short) + "</p>" : "") +
           '<a class="btn btn-primary btn-sm btn-block product-cta" href="' + waLink(p.wa) + '" target="_blank" rel="noopener">اطلب على واتساب</a>' +
         "</div>";
       productsGrid.appendChild(card);
@@ -124,6 +125,17 @@
   }
   var pnote = document.getElementById("productsNote");
   if (pnote) pnote.textContent = D.productsNote || "";
+
+  /* ---------- الشحن ---------- */
+  var ship = D.shipping || {};
+  var shipBar = document.getElementById("shipBar");
+  if (shipBar && ship.label) {
+    shipBar.innerHTML = '<span class="ship-ico" aria-hidden="true">' + svg("box", 18) + "</span>" +
+      '<span class="ship-label">' + esc(ship.label) + "</span>" +
+      '<b class="ship-cost">' + esc(ship.cost || "") + "</b>";
+  }
+  var shipContact = document.getElementById("shipContact");
+  if (shipContact && ship.text) shipContact.textContent = ship.text;
 
   /* ---------- ليه إحنا ---------- */
   var whyList = document.getElementById("whyList");

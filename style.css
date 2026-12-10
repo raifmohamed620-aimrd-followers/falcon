@@ -280,6 +280,25 @@ button{font-family:inherit}
   .product-prices{grid-template-columns:1fr 1fr}
 }
 
+/* ---------------- شريط الشحن ---------------- */
+.ship-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:rgba(242,168,29,.13);border:1px solid rgba(242,168,29,.4);
+  border-radius:14px;padding:10px 14px;margin:0 0 14px;
+  font-size:.9rem;font-weight:700;color:#6d4a00;
+}
+.ship-bar .ship-ico{display:inline-flex;color:#9A6A00;flex:none}
+.ship-bar .ship-label{flex:1;min-width:0}
+.ship-bar .ship-cost{font-size:1rem;font-weight:800;color:#5a3d00;white-space:nowrap}
+.product-ship{
+  margin:10px 0 0;font-size:.82rem;font-weight:700;color:#7a5300;
+  display:flex;align-items:center;gap:6px;
+}
+.product-ship::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--brand);flex:none}
+@media (min-width:900px){
+  .ship-bar{font-size:.95rem;padding:11px 16px}
+}
+
 /* ---------------- المنتجات ---------------- */
 .products-grid{grid-template-columns:1fr}
 .product{

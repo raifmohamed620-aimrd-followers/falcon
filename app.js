@@ -54,6 +54,7 @@
   if (ogd) ogd.setAttribute("content", brand.description || "");
 
   document.querySelectorAll('[data-bind="brand"]').forEach(function (n) { n.textContent = brand.name || "Falcon"; });
+  document.querySelectorAll('[data-bind="brandAr"]').forEach(function (n) { n.textContent = brand.nameAr || ""; });
   document.querySelectorAll('[data-bind="tagline"]').forEach(function (n) { n.textContent = brand.tagline || ""; });
   document.querySelectorAll('[data-bind="phoneDisplay"]').forEach(function (n) { n.textContent = C.phoneDisplay || ""; });
   document.querySelectorAll('[data-bind="address"]').forEach(function (n) { n.textContent = C.address || ""; });
@@ -83,6 +84,24 @@
   }
   var pn = document.getElementById("pricesNote");
   if (pn) pn.textContent = D.pricesNote || "";
+
+  /* ---------- عن المصنع ---------- */
+  var about = D.about || {};
+  var aK = document.querySelector('[data-bind="aboutKicker"]'); if (aK) aK.textContent = about.kicker || "";
+  var aT = document.querySelector('[data-bind="aboutTitle"]'); if (aT) aT.textContent = about.title || "";
+  var aS = document.querySelector('[data-bind="aboutSub"]'); if (aS) aS.textContent = about.sub || "";
+  var aP = document.getElementById("aboutPoster");
+  if (aP && about.poster) { aP.src = about.poster; aP.alt = about.title || ""; }
+  var aboutPoints = document.getElementById("aboutPoints");
+  if (aboutPoints && about.points) {
+    about.points.forEach(function (pt) {
+      var item = el("div", "about-point reveal");
+      item.innerHTML =
+        '<div class="ap-ico">' + svg(pt.icon, 22) + "</div>" +
+        "<div><h3>" + esc(pt.title) + "</h3><p>" + esc(pt.desc) + "</p></div>";
+      aboutPoints.appendChild(item);
+    });
+  }
 
   /* ---------- المنتجات ---------- */
   var productsGrid = document.getElementById("productsGrid");

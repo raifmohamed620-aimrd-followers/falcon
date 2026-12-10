@@ -198,10 +198,16 @@
   /* ---------- الفورم ---------- */
   var sel = document.getElementById("fService");
   if (sel && D.products) {
+    var ph = document.createElement("option");
+    ph.value = "";
+    ph.textContent = "اختار المنتج";
+    sel.appendChild(ph);
     D.products.forEach(function (s) {
+      var label = s.name || s.title || "";
+      if (!label) return;
       var o = document.createElement("option");
-      o.value = s.title;
-      o.textContent = s.title;
+      o.value = label;
+      o.textContent = label;
       sel.appendChild(o);
     });
     var other = document.createElement("option");
@@ -226,10 +232,10 @@
         return;
       }
       var lines = [
-        "السلام عليكم، عايز أحجز معاينة.",
+        "السلام عليكم، عايز أطلب من مصنع فالكون.",
         "الاسم: " + name,
         "الموبايل: " + phone,
-        "الخدمة: " + service
+        "المنتج: " + (service || "استفسار عام")
       ];
       if (note) lines.push("تفاصيل: " + note);
       window.open(waLink(lines.join("\n")), "_blank", "noopener");

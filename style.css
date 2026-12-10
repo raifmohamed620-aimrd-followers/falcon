@@ -273,9 +273,11 @@ button{font-family:inherit}
 @media (min-width:900px){
   .hero-compact{padding:24px 0 26px}
   .hero-compact h1{font-size:2.05rem}
-  #products{padding-top:34px}
-  #products .section-head{margin-bottom:16px}
-  #products .section-head h2{font-size:1.95rem}
+  #products{padding-top:24px}
+  #products .section-head{margin-bottom:14px}
+  #products .section-head h2{font-size:1.9rem}
+  .product-media img{aspect-ratio:16/9}
+  .product-prices{grid-template-columns:1fr 1fr}
 }
 
 /* ---------------- المنتجات ---------------- */

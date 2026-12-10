@@ -224,7 +224,7 @@
 
       var head = el("div", "prod-head");
       var img = el("img", "thumb");
-      img.src = (p.img || "product-1.jpg") + "?t=" + Date.now();
+      img.src = "/" + (p.img || "product-1.jpg") + "?t=" + Date.now();
       img.alt = p.name || "";
       var title = el("div", "prod-title", "منتج " + (i + 1));
       var upBtn = el("button", "btn ghost small", "تغيير الصورة");
@@ -259,7 +259,7 @@
           show("ok", "بيرفع الصورة...");
           api({ action: "upload", file: p.img || ("product-" + (i + 1) + ".jpg"), b64: b64 }).then(function (res) {
             if (!res.ok) { show("err", "الصورة مترفعتش: " + (res.error || res._status)); return; }
-            img.src = (p.img || "product-1.jpg") + "?t=" + Date.now();
+            img.src = "/" + (p.img || "product-1.jpg") + "?t=" + Date.now();
             show("ok", "الصورة اتحفظت واتنشرت. الموقع بيتحدث في خلال دقيقة.");
           }).catch(function () { show("err", "حصلت مشكلة في رفع الصورة."); });
         };

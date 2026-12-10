@@ -200,8 +200,8 @@
 
   /* ---------- الفورم ---------- */
   var sel = document.getElementById("fService");
-  if (sel && D.services) {
-    D.services.forEach(function (s) {
+  if (sel && D.products) {
+    D.products.forEach(function (s) {
       var o = document.createElement("option");
       o.value = s.title;
       o.textContent = s.title;

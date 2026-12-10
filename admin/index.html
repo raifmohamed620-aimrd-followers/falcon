@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة التحكم</title>
+<style>
+  :root{
+    --bg:#0A1420; --card:#101E31; --card2:#152A42; --line:rgba(255,255,255,.14);
+    --brand:#F2A81D; --brand2:#FFC94A; --volt:#3BA9FF; --text:#E9F0F9; --muted:#9FB2C8;
+    --ok:#31D07A; --bad:#FF7A6B;
+    --font:"Cairo","Segoe UI",Tahoma,system-ui,-apple-system,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:var(--font);color:var(--text);
+    background:
+      radial-gradient(700px 420px at 92% -6%, rgba(242,168,29,.16), transparent 62%),
+      radial-gradient(600px 420px at 4% 8%, rgba(59,169,255,.14), transparent 60%),
+      #0A1420;
+    min-height:100vh;padding:18px 14px 60px;line-height:1.7;
+  }
+  .wrap{max-width:920px;margin:0 auto}
+  header.top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(150deg,var(--brand2),var(--brand));
+    display:grid;place-items:center;color:#241700;font-weight:800;font-size:1.2rem}
+  h1{font-size:1.2rem;margin:0}
+  .sub{color:var(--muted);font-size:.85rem;margin:0}
+  .card{background:linear-gradient(180deg,var(--card),#0E1B2C);border:1px solid var(--line);
+    border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+  .card h2{font-size:1.02rem;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--brand)}
+  label{display:block;font-size:.83rem;font-weight:700;color:#C7D6E8;margin-bottom:6px}
+  input[type=text],input[type=password],input[type=tel],textarea{
+    width:100%;font-family:inherit;font-size:.95rem;color:#fff;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+  }
+  input:focus,textarea:focus{outline:none;border-color:var(--brand);background:rgba(255,255,255,.09)}
+  textarea{min-height:70px;resize:vertical}
+  .row{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+  .row3{display:grid;gap:12px;grid-template-columns:1fr 1fr 1fr}
+  @media (max-width:640px){.row,.row3{grid-template-columns:1fr}}
+  .field{margin-bottom:12px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:inherit;font-weight:800;font-size:.95rem;padding:12px 22px;border-radius:999px;
+    border:0;cursor:pointer;background:var(--brand);color:#1A1200;
+  }
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
+  .btn.small{padding:8px 14px;font-size:.85rem}
+  .btn.danger{background:transparent;color:var(--bad);border:1px solid rgba(255,122,107,.45)}
+  .prod{border:1px solid rgba(242,168,29,.28);border-radius:16px;padding:14px;margin-bottom:14px;background:rgba(255,255,255,.02)}
+  .prod-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .thumb{width:74px;height:74px;border-radius:12px;object-fit:contain;background:var(--card2);border:1px solid var(--line);flex:none}
+  .prod-title{font-weight:800;font-size:.95rem;flex:1}
+  .hint{font-size:.78rem;color:var(--muted);margin-top:4px}
+  .msg{border-radius:12px;padding:10px 14px;font-size:.88rem;font-weight:700;margin-bottom:14px;display:none}
+  .msg.ok{display:block;background:rgba(49,208,122,.14);border:1px solid rgba(49,208,122,.45);color:#B9F3D2}
+  .msg.err{display:block;background:rgba(255,122,107,.14);border:1px solid rgba(255,122,107,.45);color:#FFD2CC}
+  .sticky-save{position:sticky;bottom:12px;display:flex;gap:10px;align-items:center;
+    background:rgba(10,20,32,.92);border:1px solid var(--line);border-radius:16px;padding:12px;backdrop-filter:blur(8px)}
+  .sticky-save .state{font-size:.82rem;color:var(--muted);flex:1}
+  .hidden{display:none !important}
+  .foot{color:var(--muted);font-size:.78rem;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">F</div>
+    <div style="flex:1">
+      <h1>لوحة تحكم مصنع فالكون</h1>
+      <p class="sub">تعديل المنتجات والأسعار والشحن ورقم الواتساب — والحفظ بينشر على الموقع على طول.</p>
+    </div>
+    <button class="btn ghost small hidden" id="logoutBtn" type="button">خروج</button>
+  </header>
+
+  <div class="msg" id="msg"></div>
+
+  <!-- تسجيل الدخول -->
+  <section class="card" id="loginCard">
+    <h2><span class="dot"></span> ادخل بكلمة السر</h2>
+    <div class="field">
+      <label for="pw">كلمة السر</label>
+      <input type="password" id="pw" autocomplete="current-password" placeholder="••••••••">
+    </div>
+    <button class="btn" id="loginBtn" type="button">دخول</button>
+    <p class="hint">الصفحة دي لصاحب الموقع بس. مفيش تسجيل ولا حسابات.</p>
+  </section>
+
+  <!-- المحرر -->
+  <div id="editor" class="hidden">
+
+    <section class="card">
+      <h2><span class="dot"></span> المنتجات</h2>
+      <div id="products"></div>
+      <button class="btn ghost small" id="addProduct" type="button">+ ضيف منتج</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span> الشحن</h2>
+      <div class="row">
+        <div class="field">
+          <label for="shipCost">سعر الشحن</label>
+          <input type="text" id="shipCost" placeholder="100 ج">
+        </div>
+        <div class="field">
+          <label for="shipLabel">الشريط فوق الكروت (بدون السعر)</label>
+          <input type="text" id="shipLabel" placeholder="الشحن لكل محافظات مصر">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="shipShort">السطر جوه كارت المنتج</label>
+          <input type="text" id="shipShort" placeholder="شحن 100 ج لكل المحافظات">
+        </div>
+        <div class="field">
+          <label for="shipText">السطر في قسم التواصل</label>
+          <input type="text" id="shipText" placeholder="الشحن 100 جنيه لكل محافظات مصر">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span> الواتساب والتليفون</h2>
+      <div class="row3">
+        <div class="field">
+          <label for="wa">رقم الواتساب (بدون + وبدون صفر)</label>
+          <input type="tel" id="wa" placeholder="201026179641" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="phoneDisplay">الرقم اللي يظهر للناس</label>
+          <input type="tel" id="phoneDisplay" placeholder="01026179641">
+        </div>
+        <div class="field">
+          <label for="phoneIntl">رقم الاتصال</label>
+          <input type="tel" id="phoneIntl" placeholder="01026179641">
+        </div>
+      </div>
+      <p class="hint">الواتساب لازم يبدأ بـ20 وبعده الرقم بدون الصفر، مثال: 201026179641.</p>
+    </section>
+
+    <div class="sticky-save">
+      <span class="state" id="state">مفيش تعديلات لسه</span>
+      <button class="btn" id="saveBtn" type="button">حفظ ونشر</button>
+    </div>
+  </div>
+
+  <p class="foot">مصنع فالكون — صفحة خاصة</p>
+</div>
+
+<script>
+(function () {
+  var pw = "";
+  var data = null;
+  var dirty = false;
+  var msg = document.getElementById("msg");
+  var state = document.getElementById("state");
+
+  function show(kind, text) {
+    msg.className = "msg " + kind;
+    msg.textContent = text;
+    if (kind === "ok") setTimeout(function () { msg.className = "msg"; }, 6000);
+  }
+
+  function markDirty() {
+    dirty = true;
+    state.textContent = "فيه تعديلات مش متحفظة";
+  }
+
+  function api(payload) {
+    payload.pw = pw;
+    return fetch("/api/admin", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
+  }
+
+  function loadSiteData() {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "/data.js?t=" + Date.now();
+      s.onload = function () {
+        if (window.SITE_DATA) resolve(window.SITE_DATA);
+        else reject(new Error("no data"));
+      };
+      s.onerror = function () { reject(new Error("no data")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  function field(labelText, value, oninput, attrs) {
+    var wrap = el("div", "field");
+    var id = "f" + Math.random().toString(36).slice(2, 8);
+    var lab = el("label", null, labelText);
+    lab.setAttribute("for", id);
+    var input = document.createElement(attrs && attrs.textarea ? "textarea" : "input");
+    if (!attrs || !attrs.textarea) input.type = "text";
+    input.id = id;
+    input.value = value == null ? "" : value;
+    if (attrs && attrs.placeholder) input.placeholder = attrs.placeholder;
+    if (attrs && attrs.numeric) { input.setAttribute("inputmode", "numeric"); }
+    input.addEventListener("input", function () { oninput(input.value); markDirty(); });
+    wrap.appendChild(lab);
+    wrap.appendChild(input);
+    return wrap;
+  }
+
+  function renderProducts() {
+    var box = document.getElementById("products");
+    box.innerHTML = "";
+    (data.products || []).forEach(function (p, i) {
+      var card = el("div", "prod");
+
+      var head = el("div", "prod-head");
+      var img = el("img", "thumb");
+      img.src = (p.img || "product-1.jpg") + "?t=" + Date.now();
+      img.alt = p.name || "";
+      var title = el("div", "prod-title", "منتج " + (i + 1));
+      var upBtn = el("button", "btn ghost small", "تغيير الصورة");
+      upBtn.type = "button";
+      var file = document.createElement("input");
+      file.type = "file";
+      file.accept = "image/*";
+      file.className = "hidden";
+      upBtn.addEventListener("click", function () { file.click(); });
+      var del = el("button", "btn danger small", "امسح");
+      del.type = "button";
+      del.addEventListener("click", function () {
+        if (!confirm("تمسح المنتج ده من الموقع؟")) return;
+        data.products.splice(i, 1);
+        markDirty();
+        renderProducts();
+      });
+      head.appendChild(img);
+      head.appendChild(title);
+      head.appendChild(upBtn);
+      head.appendChild(del);
+      head.appendChild(file);
+      card.appendChild(head);
+
+      file.addEventListener("change", function () {
+        var f = file.files && file.files[0];
+        if (!f) return;
+        if (f.size > 2.5 * 1024 * 1024) { show("err", "الصورة كبيرة، خليها أقل من 2.5 ميجا."); return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          var b64 = String(reader.result);
+          show("ok", "بيرفع الصورة...");
+          api({ action: "upload", file: p.img || ("product-" + (i + 1) + ".jpg"), b64: b64 }).then(function (res) {
+            if (!res.ok) { show("err", "الصورة مترفعتش: " + (res.error || res._status)); return; }
+            img.src = (p.img || "product-1.jpg") + "?t=" + Date.now();
+            show("ok", "الصورة اتحفظت واتنشرت. الموقع بيتحدث في خلال دقيقة.");
+          }).catch(function () { show("err", "حصلت مشكلة في رفع الصورة."); });
+        };
+        reader.readAsDataURL(f);
+      });
+
+      card.appendChild(field("اسم المنتج", p.name, function (v) { p.name = v; }));
+      card.appendChild(field("الوصف", p.desc, function (v) { p.desc = v; }, { textarea: true }));
+
+      var row = el("div", "row");
+      row.appendChild(field("سعر القطعة", p.piece, function (v) { p.piece = v; }, { placeholder: "1.5 ج" }));
+      row.appendChild(field("سعر الكارتونة", p.carton, function (v) { p.carton = v; }, { placeholder: "1,500 ج" }));
+      card.appendChild(row);
+
+      var row2 = el("div", "row");
+      row2.appendChild(field("عدد القطع في الكارتونة", p.cartonQtyShort || p.cartonQty, function (v) { p.cartonQtyShort = v; p.cartonQty = v + " قطعة"; }, { placeholder: "1000", numeric: true }));
+      row2.appendChild(field("رسالة الواتساب للمنتج", p.wa, function (v) { p.wa = v; }, { textarea: true }));
+      card.appendChild(row2);
+
+      box.appendChild(card);
+    });
+  }
+
+  function nextImageName() {
+    var used = {};
+    (data.products || []).forEach(function (p) { used[p.img] = 1; });
+    for (var i = 1; i <= 9; i++) {
+      var n = "product-" + i + ".jpg";
+      if (!used[n]) return n;
+    }
+    return "product-9.jpg";
+  }
+
+  function fillEditor() {
+    document.getElementById("shipCost").value = (data.shipping && data.shipping.cost) || "";
+    document.getElementById("shipLabel").value = (data.shipping && data.shipping.label) || "";
+    document.getElementById("shipShort").value = (data.shipping && data.shipping.short) || "";
+    document.getElementById("shipText").value = (data.shipping && data.shipping.text) || "";
+    document.getElementById("wa").value = (data.contact && data.contact.whatsapp) || "";
+    document.getElementById("phoneDisplay").value = (data.contact && data.contact.phoneDisplay) || "";
+    document.getElementById("phoneIntl").value = (data.contact && data.contact.phoneIntl) || "";
+    renderProducts();
+  }
+
+  function readEditor() {
+    data.shipping = data.shipping || {};
+    data.shipping.cost = document.getElementById("shipCost").value.trim();
+    data.shipping.label = document.getElementById("shipLabel").value.trim();
+    data.shipping.short = document.getElementById("shipShort").value.trim();
+    data.shipping.text = document.getElementById("shipText").value.trim();
+    data.contact = data.contact || {};
+    data.contact.whatsapp = document.getElementById("wa").value.replace(/[^0-9]/g, "");
+    data.contact.phoneDisplay = document.getElementById("phoneDisplay").value.trim();
+    data.contact.phoneIntl = document.getElementById("phoneIntl").value.trim();
+  }
+
+  function login() {
+    var v = document.getElementById("pw").value;
+    if (!v) { show("err", "اكتب كلمة السر الأول."); return; }
+    pw = v;
+    api({ action: "login" }).then(function (res) {
+      if (res.ok) {
+        sessionStorage.setItem("falcon_pw", pw);
+        start();
+      } else if (res.error === "server-not-configured") {
+        show("err", "الإعدادات لسه مش مكتملة على السيرفر.");
+        pw = "";
+      } else {
+        show("err", "كلمة السر غلط.");
+        pw = "";
+      }
+    }).catch(function () { show("err", "مش قادر أوصل للسيرفر، جرب تاني."); });
+  }
+
+  function start() {
+    loadSiteData().then(function (d) {
+      data = d;
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("editor").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      fillEditor();
+      state.textContent = "مفيش تعديلات لسه";
+    }).catch(function () { show("err", "مش قادر أقرا بيانات الموقع."); });
+  }
+
+  function save() {
+    readEditor();
+    var btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    state.textContent = "بيحفظ وينشر...";
+    api({ action: "save", data: data }).then(function (res) {
+      btn.disabled = false;
+      if (res.ok) {
+        dirty = false;
+        state.textContent = "اتحفظ واتنشر — الموقع بيتحدث في خلال دقيقة";
+        show("ok", "تمام، التعديلات اتنشرت. افتح الموقع بعد شوية هتلاقيها.");
+      } else {
+        state.textContent = "الحفظ فشل";
+        show("err", "مش اتحفظ: " + (res.error || res._status));
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      state.textContent = "الحفظ فشل";
+      show("err", "حصلت مشكلة في الاتصال.");
+    });
+  }
+
+  document.getElementById("loginBtn").addEventListener("click", login);
+  document.getElementById("pw").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
+  document.getElementById("saveBtn").addEventListener("click", save);
+  document.getElementById("logoutBtn").addEventListener("click", function () {
+    sessionStorage.removeItem("falcon_pw");
+    location.reload();
+  });
+  document.getElementById("addProduct").addEventListener("click", function () {
+    data.products = data.products || [];
+    data.products.push({
+      img: nextImageName(),
+      name: "منتج جديد",
+      desc: "",
+      piece: "",
+      carton: "",
+      cartonQty: "",
+      cartonQtyShort: "",
+      wa: "السلام عليكم، عايز أستفسر عن "
+    });
+    markDirty();
+    renderProducts();
+  });
+
+  document.querySelectorAll("#editor input, #editor textarea").forEach(function (n) {
+    n.addEventListener("input", markDirty);
+  });
+
+  var saved = sessionStorage.getItem("falcon_pw");
+  if (saved) { pw = saved; api({ action: "login" }).then(function (r) { if (r.ok) start(); }); }
+})();
+</script>
+</body>
+</html>

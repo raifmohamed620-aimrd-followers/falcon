@@ -121,7 +121,7 @@ window.SITE_DATA = {
       "carton": "265",
       "cartonQty": "1 قطعة",
       "cartonQtyShort": "1",
-      "wa": "السلام عليكم، كام سعر القالب "
+      "wa": "السلام عليكم، عايز أستفسر عن "
     }
   ],
   "why": [
